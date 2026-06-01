@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaDent - Clinic Management Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white'%3E🦷%3C/text%3E%3C/svg%3E">
+</head>
+<body class="dashboard-body">
+  <div class="mobile-overlay" id="dashOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fas fa-tooth"></i></div>
+        NovaDent
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Main Menu</div>
+      <a class="sidebar-nav-item active" data-tab="dashboard" href="#">
+        <span class="icon"><i class="fas fa-th-large"></i></span> Dashboard
+      </a>
+      <a class="sidebar-nav-item" data-tab="appointments" href="#">
+        <span class="icon"><i class="fas fa-calendar-check"></i></span> Appointments
+      </a>
+      <a class="sidebar-nav-item" data-tab="patients" href="#">
+        <span class="icon"><i class="fas fa-users"></i></span> Patients
+      </a>
+      <a class="sidebar-nav-item" data-tab="billing" href="#">
+        <span class="icon"><i class="fas fa-receipt"></i></span> Billing
+      </a>
+      <div class="sidebar-nav-label">Management</div>
+      <a class="sidebar-nav-item" data-tab="treatments" href="#">
+        <span class="icon"><i class="fas fa-notes-medical"></i></span> Treatments
+      </a>
+      <a class="sidebar-nav-item" data-tab="staff" href="#">
+        <span class="icon"><i class="fas fa-user-md"></i></span> Staff
+      </a>
+      <a class="sidebar-nav-item" data-tab="reports" href="#">
+        <span class="icon"><i class="fas fa-chart-bar"></i></span> Reports
+      </a>
+      <a class="sidebar-nav-item" data-tab="settings" href="#">
+        <span class="icon"><i class="fas fa-cog"></i></span> Settings
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="sidebar-nav-item" href="index.html">
+        <span class="icon"><i class="fas fa-arrow-left"></i></span> Back to Website
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- Header -->
+    <div class="dash-header">
+      <div class="dash-header-left">
+        <button class="nav-toggle" id="dashToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+          <span></span><span></span><span></span>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="dash-header-right">
+        <div class="dash-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search patients, appointments..." id="globalSearch" oninput="handleSearch(this.value)">
+        </div>
+        <div class="dash-notif">
+          <i class="fas fa-bell"></i>
+          <span class="dash-notif-badge">3</span>
+        </div>
+        <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&auto=format" alt="Admin" class="dash-avatar">
+      </div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div class="tab-content" id="tab-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="icon green"><i class="fas fa-calendar-day"></i></div>
+            <span class="trend up"><i class="fas fa-arrow-up"></i> 12%</span>
+          </div>
+          <h3 id="todayAppts">12</h3>
+          <p>Today's Appointments</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="icon blue"><i class="fas fa-users"></i></div>
+            <span class="trend up"><i class="fas fa-arrow-up"></i> 8%</span>
+          </div>
+          <h3 id="totalPatients">1,284</h3>
+          <p>Total Patients</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="icon amber"><i class="fas fa-dollar-sign"></i></div>
+            <span class="trend up"><i class="fas fa-arrow-up"></i> 23%</span>
+          </div>
+          <h3>$48,920</h3>
+          <p>Monthly Revenue</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="icon purple"><i class="fas fa-face-smile"></i></div>
+            <span class="trend up"><i class="fas fa-arrow-up"></i> 5%</span>
+          </div>
+          <h3>98.2%</h3>
+          <p>Patient Satisfaction</p>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3><i class="fas fa-clock" style="color:var(--primary);margin-right:8px;"></i> Today's Appointments</h3>
+            <span class="view-all" onclick="switchTab('appointments')">View All <i class="fas fa-arrow-right"></i></span>
+          </div>
+          <div class="dash-card-body" style="padding:0;">
+            <table class="appointment-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Time</th>
+                  <th>Doctor</th>
+                  <th>Service</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="todayAppointmentsBody">
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format" alt="Patient">
+                      <div>
+                        <h4>Sarah Johnson</h4>
+                        <p>sarah.j@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>9:00 AM</td>
+                  <td>Dr. Mitchell</td>
+                  <td>Checkup</td>
+                  <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&auto=format" alt="Patient">
+                      <div>
+                        <h4>Michael Roberts</h4>
+                        <p>michael.r@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>10:30 AM</td>
+                  <td>Dr. Chen</td>
+                  <td>Invisalign</td>
+                  <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&auto=format" alt="Patient">
+                      <div>
+                        <h4>Emily Davis</h4>
+                        <p>emily.d@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>11:45 AM</td>
+                  <td>Dr. Rodriguez</td>
+                  <td>Whitening</td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format" alt="Patient">
+                      <div>
+                        <h4>David Kim</h4>
+                        <p>david.k@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>2:00 PM</td>
+                  <td>Dr. Park</td>
+                  <td>Implant</td>
+                  <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&auto=format" alt="Patient">
+                      <div>
+                        <h4>Jessica Martinez</h4>
+                        <p>jessica.m@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>3:30 PM</td>
+                  <td>Dr. Mitchell</td>
+                  <td>Root Canal</td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3><i class="fas fa-bolt" style="color:var(--accent);margin-right:8px;"></i> Recent Activity</h3>
+          </div>
+          <div class="dash-card-body">
+            <div class="activity-list" id="activityList">
+              <div class="activity-item">
+                <span class="activity-dot green"></span>
+                <div class="activity-content">
+                  <p><strong>Sarah Johnson</strong> checked in for her appointment</p>
+                  <small>5 min ago</small>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-dot blue"></span>
+                <div class="activity-content">
+                  <p><strong>New patient</strong> Michael Roberts registered online</p>
+                  <small>18 min ago</small>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-dot amber"></span>
+                <div class="activity-content">
+                  <p>Invoice #INV-0247 <strong>paid</strong> — $450.00</p>
+                  <small>32 min ago</small>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-dot green"></span>
+                <div class="activity-content">
+                  <p><strong>David Kim</strong> completed his implant procedure</p>
+                  <small>1 hour ago</small>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-dot red"></span>
+                <div class="activity-content">
+                  <p>Appointment <strong>cancelled</strong> — 3:30 PM session</p>
+                  <small>2 hours ago</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Overview Chart -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-chart-line" style="color:var(--primary);margin-right:8px;"></i> Weekly Appointments Overview</h3>
+        </div>
+        <div class="dash-card-body">
+          <div class="chart-placeholder" id="weeklyChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointments Tab -->
+    <div class="tab-content" id="tab-appointments" style="display:none;">
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-list" style="color:var(--primary);margin-right:8px;"></i> All Appointments</h3>
+          <button class="btn btn-primary btn-sm" onclick="showAddModal('appointment')"><i class="fas fa-plus"></i> New Appointment</button>
+        </div>
+        <div class="dash-card-body" style="padding:0;">
+          <table class="appointment-table">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Doctor</th>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allAppointmentsBody">
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Sarah Johnson</h4><p>sarah.j@email.com</p></div></div></td>
+                <td>Jun 1, 2026</td>
+                <td>9:00 AM</td>
+                <td>Dr. Mitchell</td>
+                <td>Checkup</td>
+                <td><span class="status-badge status-completed">Completed</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('appointment', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Michael Roberts</h4><p>michael.r@email.com</p></div></div></td>
+                <td>Jun 2, 2026</td>
+                <td>10:30 AM</td>
+                <td>Dr. Chen</td>
+                <td>Invisalign</td>
+                <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('appointment', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Emily Davis</h4><p>emily.d@email.com</p></div></div></td>
+                <td>Jun 2, 2026</td>
+                <td>11:45 AM</td>
+                <td>Dr. Rodriguez</td>
+                <td>Whitening</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('appointment', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>David Kim</h4><p>david.k@email.com</p></div></div></td>
+                <td>Jun 3, 2026</td>
+                <td>2:00 PM</td>
+                <td>Dr. Park</td>
+                <td>Implant</td>
+                <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('appointment', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Jessica Martinez</h4><p>jessica.m@email.com</p></div></div></td>
+                <td>Jun 3, 2026</td>
+                <td>3:30 PM</td>
+                <td>Dr. Mitchell</td>
+                <td>Root Canal</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('appointment', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patients Tab -->
+    <div class="tab-content" id="tab-patients" style="display:none;">
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-user-injured" style="color:var(--primary);margin-right:8px;"></i> Patient Records</h3>
+          <button class="btn btn-primary btn-sm" onclick="showAddModal('patient')"><i class="fas fa-plus"></i> Add Patient</button>
+        </div>
+        <div class="dash-card-body" style="padding:0;">
+          <table class="appointment-table">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Contact</th>
+                <th>Last Visit</th>
+                <th>Total Visits</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patientsBody">
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Sarah Johnson</h4><p>DOB: 12/05/1990</p></div></div></td>
+                <td>+1 (555) 234-5678</td>
+                <td>Jun 1, 2026</td>
+                <td>8</td>
+                <td><span class="status-badge status-completed">Active</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('patient', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Michael Roberts</h4><p>DOB: 03/22/1985</p></div></div></td>
+                <td>+1 (555) 345-6789</td>
+                <td>May 28, 2026</td>
+                <td>5</td>
+                <td><span class="status-badge status-completed">Active</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('patient', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Emily Davis</h4><p>DOB: 07/14/1995</p></div></div></td>
+                <td>+1 (555) 456-7890</td>
+                <td>May 15, 2026</td>
+                <td>3</td>
+                <td><span class="status-badge status-completed">Active</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('patient', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>David Kim</h4><p>DOB: 11/30/1978</p></div></div></td>
+                <td>+1 (555) 567-8901</td>
+                <td>Jun 3, 2026</td>
+                <td>12</td>
+                <td><span class="status-badge status-completed">Active</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('patient', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Jessica Martinez</h4><p>DOB: 09/18/1992</p></div></div></td>
+                <td>+1 (555) 678-9012</td>
+                <td>Apr 20, 2026</td>
+                <td>6</td>
+                <td><span class="status-badge status-completed">Active</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);" onclick="editItem('patient', this)"><i class="fas fa-edit"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Tab -->
+    <div class="tab-content" id="tab-billing" style="display:none;">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="stat-card"><div class="stat-card-header"><div class="icon green"><i class="fas fa-dollar-sign"></i></div></div><h3>$48,920</h3><p>Monthly Revenue</p></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="icon blue"><i class="fas fa-file-invoice"></i></div></div><h3>156</h3><p>Invoices Sent</p></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="icon amber"><i class="fas fa-clock"></i></div></div><h3>12</h3><p>Pending Payments</p></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="icon purple"><i class="fas fa-check-circle"></i></div></div><h3>92%</h3><p>Collection Rate</p></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-receipt" style="color:var(--primary);margin-right:8px;"></i> Recent Invoices</h3>
+          <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Invoice</button>
+        </div>
+        <div class="dash-card-body" style="padding:0;">
+          <table class="appointment-table">
+            <thead>
+              <tr><th>Invoice</th><th>Patient</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>INV-0247</td><td>Sarah Johnson</td><td>Jun 1, 2026</td><td>$450.00</td><td><span class="status-badge status-completed">Paid</span></td><td><i class="fas fa-download" style="cursor:pointer;color:var(--gray-400);"></i></td></tr>
+              <tr><td>INV-0248</td><td>Michael Roberts</td><td>Jun 2, 2026</td><td>$2,500.00</td><td><span class="status-badge status-pending">Pending</span></td><td><i class="fas fa-download" style="cursor:pointer;color:var(--gray-400);"></i></td></tr>
+              <tr><td>INV-0249</td><td>Emily Davis</td><td>Jun 2, 2026</td><td>$350.00</td><td><span class="status-badge status-completed">Paid</span></td><td><i class="fas fa-download" style="cursor:pointer;color:var(--gray-400);"></i></td></tr>
+              <tr><td>INV-0250</td><td>David Kim</td><td>Jun 3, 2026</td><td>$4,200.00</td><td><span class="status-badge status-confirmed">Deposit</span></td><td><i class="fas fa-download" style="cursor:pointer;color:var(--gray-400);"></i></td></tr>
+              <tr><td>INV-0251</td><td>Jessica Martinez</td><td>Jun 3, 2026</td><td>$1,200.00</td><td><span class="status-badge status-pending">Pending</span></td><td><i class="fas fa-download" style="cursor:pointer;color:var(--gray-400);"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Treatments Tab -->
+    <div class="tab-content" id="tab-treatments" style="display:none;">
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-notes-medical" style="color:var(--primary);margin-right:8px;"></i> Treatment Plans</h3>
+          <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Treatment</button>
+        </div>
+        <div class="dash-card-body" style="padding:0;">
+          <table class="appointment-table">
+            <thead>
+              <tr><th>Patient</th><th>Treatment</th><th>Doctor</th><th>Start Date</th><th>Est. Completion</th><th>Progress</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Sarah Johnson</h4></div></div></td>
+                <td>Full Cleaning</td><td>Dr. Mitchell</td><td>Jun 1, 2026</td><td>Jun 1, 2026</td>
+                <td><span class="status-badge status-completed">100%</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);"><i class="fas fa-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>Michael Roberts</h4></div></div></td>
+                <td>Invisalign</td><td>Dr. Chen</td><td>May 15, 2026</td><td>Oct 15, 2026</td>
+                <td><span class="status-badge status-confirmed">35%</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);"><i class="fas fa-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="patient-info"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format" alt="Patient"><div><h4>David Kim</h4></div></div></td>
+                <td>Dental Implant</td><td>Dr. Park</td><td>May 20, 2026</td><td>Jul 20, 2026</td>
+                <td><span class="status-badge status-confirmed">60%</span></td>
+                <td><button class="btn btn-sm" style="padding:6px 12px;background:var(--gray-50);"><i class="fas fa-eye"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Tab -->
+    <div class="tab-content" id="tab-staff" style="display:none;">
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-user-md" style="color:var(--primary);margin-right:8px;"></i> Staff Directory</h3>
+          <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Staff</button>
+        </div>
+        <div class="dash-card-body">
+          <div class="services-grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">
+            <div class="service-card" style="padding:20px;text-align:center;">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&h=150&fit=crop&auto=format" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;">
+              <h3 style="font-family:'Inter',sans-serif;font-size:1rem;">Dr. Sarah Mitchell</h3>
+              <p style="font-size:0.85rem;">Chief Dental Surgeon</p>
+              <p style="font-size:0.8rem;color:var(--gray-400);">sarah.m@novadent.com</p>
+            </div>
+            <div class="service-card" style="padding:20px;text-align:center;">
+              <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=150&h=150&fit=crop&auto=format" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;">
+              <h3 style="font-family:'Inter',sans-serif;font-size:1rem;">Dr. James Chen</h3>
+              <p style="font-size:0.85rem;">Orthodontics Specialist</p>
+              <p style="font-size:0.8rem;color:var(--gray-400);">james.c@novadent.com</p>
+            </div>
+            <div class="service-card" style="padding:20px;text-align:center;">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&h=150&fit=crop&auto=format" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;">
+              <h3 style="font-family:'Inter',sans-serif;font-size:1rem;">Dr. Emily Rodriguez</h3>
+              <p style="font-size:0.85rem;">Cosmetic Dentistry</p>
+              <p style="font-size:0.8rem;color:var(--gray-400);">emily.r@novadent.com</p>
+            </div>
+            <div class="service-card" style="padding:20px;text-align:center;">
+              <img src="https://images.unsplash.com/photo-1622253692010-333f2da2031d?w=150&h=150&fit=crop&auto=format" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;">
+              <h3 style="font-family:'Inter',sans-serif;font-size:1rem;">Dr. Michael Park</h3>
+              <p style="font-size:0.85rem;">Implantology Expert</p>
+              <p style="font-size:0.8rem;color:var(--gray-400);">michael.p@novadent.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports Tab -->
+    <div class="tab-content" id="tab-reports" style="display:none;">
+      <div class="dash-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="dash-card">
+          <div class="dash-card-header"><h3><i class="fas fa-chart-pie" style="color:var(--primary);margin-right:8px;"></i> Service Distribution</h3></div>
+          <div class="dash-card-body">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>General Checkup</span><span style="font-weight:600;">35%</span></div><div style="height:8px;background:var(--gray-50);border-radius:4px;"><div style="width:35%;height:100%;background:var(--primary);border-radius:4px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Cosmetic Dentistry</span><span style="font-weight:600;">25%</span></div><div style="height:8px;background:var(--gray-50);border-radius:4px;"><div style="width:25%;height:100%;background:#2563EB;border-radius:4px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Orthodontics</span><span style="font-weight:600;">20%</span></div><div style="height:8px;background:var(--gray-50);border-radius:4px;"><div style="width:20%;height:100%;background:var(--accent);border-radius:4px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Dental Implants</span><span style="font-weight:600;">12%</span></div><div style="height:8px;background:var(--gray-50);border-radius:4px;"><div style="width:12%;height:100%;background:#7C3AED;border-radius:4px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Other</span><span style="font-weight:600;">8%</span></div><div style="height:8px;background:var(--gray-50);border-radius:4px;"><div style="width:8%;height:100%;background:#EF4444;border-radius:4px;"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><h3><i class="fas fa-trend-up" style="color:var(--primary);margin-right:8px;"></i> Monthly Revenue Trend</h3></div>
+          <div class="dash-card-body">
+            <div class="chart-placeholder" id="revenueChart"></div>
+            <p style="text-align:center;font-size:0.8rem;color:var(--gray-400);margin-top:16px;">Jan - Jun 2026</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="tab-settings" style="display:none;">
+      <div class="dash-card">
+        <div class="dash-card-header"><h3><i class="fas fa-cog" style="color:var(--primary);margin-right:8px;"></i> Clinic Settings</h3></div>
+        <div class="dash-card-body">
+          <div style="max-width:600px;">
+            <div class="form-group"><label>Clinic Name</label><input type="text" value="NovaDent Dental Clinic"></div>
+            <div class="form-group"><label>Email Address</label><input type="email" value="hello@novadent.com"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" value="+1 (555) 123-4567"></div>
+            <div class="form-group"><label>Address</label><input type="text" value="123 Wellness Ave, Suite 200, New York, NY 10001"></div>
+            <div class="form-group"><label>Working Hours</label><input type="text" value="Mon-Fri: 8AM-7PM | Sat: 9AM-3PM"></div>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Appointment</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="modalBody">
+        <div class="form-group"><label>Patient Name</label><input type="text" id="modalPatientName" placeholder="Full name"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="modalEmail" placeholder="email@example.com"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Date</label><input type="date" id="modalDate"></div>
+          <div class="form-group"><label>Time</label><select id="modalTime"><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
+        </div>
+        <div class="form-group"><label>Service</label><select id="modalService"><option>General Checkup</option><option>Teeth Whitening</option><option>Invisalign</option><option>Dental Implant</option><option>Root Canal</option><option>Pediatric</option><option>Smile Makeover</option></select></div>
+        <div class="form-group"><label>Doctor</label><select id="modalDoctor"><option>Dr. Mitchell</option><option>Dr. Chen</option><option>Dr. Rodriguez</option><option>Dr. Park</option></select></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="saveModal()"><i class="fas fa-check"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
